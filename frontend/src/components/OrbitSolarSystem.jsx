@@ -1,14 +1,27 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Line, Stars } from '@react-three/drei'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { X } from 'lucide-react'
 import * as THREE from 'three'
 
 const planets = [
   {
     solarName: 'Mercury',
     toolName: 'ChatGPT',
-    description: 'Explore ideas with conversational AI.',
+    mark: 'GPT',
+    information: [
+      "ChatGPT is OpenAI's conversational AI assistant.",
+      'Ask questions in everyday words and follow up.',
+      'Ask it to explain a school topic in simple words.',
+      'Use it to draft, rewrite, or brainstorm text.',
+      'Share notes and ask for a short summary.',
+      'Ask for help understanding or writing code.',
+      'Ask it to make images when this feature is available.',
+      'Example: turn your class notes into practice questions.',
+      'Example: paste an error message and ask what it means.',
+      'Start a chat by describing your goal and the answer you need.',
+    ],
     radius: 1.55,
     size: 0.17,
     speed: 0.34,
@@ -21,7 +34,19 @@ const planets = [
   {
     solarName: 'Venus',
     toolName: 'Claude',
-    description: 'Review concepts and organize your thinking.',
+    mark: 'C',
+    information: [
+      'Claude is an AI assistant made by Anthropic.',
+      'Chat with it using normal language and follow-up questions.',
+      'Ask it to explain a difficult idea in simpler words.',
+      'Use it to draft or improve essays and messages.',
+      'Share a document and ask for its main points.',
+      'Ask it to read code and explain what it does.',
+      'It can help organize a task into clear steps.',
+      'Example: turn lecture notes into a study guide.',
+      'Example: ask it to make an essay paragraph clearer.',
+      "Start at Claude's website and describe what you want help with.",
+    ],
     radius: 2.3,
     size: 0.27,
     speed: 0.25,
@@ -34,7 +59,19 @@ const planets = [
   {
     solarName: 'Earth',
     toolName: 'Gemini',
-    description: 'Explore multimodal AI and research ideas.',
+    mark: 'G',
+    information: [
+      "Gemini is Google's AI assistant.",
+      'Ask a question and continue with follow-up prompts.',
+      'Ask it to explain a science idea for a beginner.',
+      'Use it to draft, edit, or summarize writing.',
+      'It can work with different content types when supported.',
+      'Ask it to create an image when that feature is available.',
+      'Some Gemini experiences can work with Google apps.',
+      'Example: share notes and ask for a revision quiz.',
+      'Example: plan a short presentation about recycling.',
+      'Open Gemini, enter a prompt, and say what format you want.',
+    ],
     radius: 3.05,
     size: 0.3,
     speed: 0.2,
@@ -47,7 +84,19 @@ const planets = [
   {
     solarName: 'Mars',
     toolName: 'Sarvam AI',
-    description: 'Sarvam AI powers skill-gap analysis when configured.',
+    mark: 'S',
+    information: [
+      'Sarvam AI builds AI products with a focus on Indian languages.',
+      'Its language models can answer prompts in supported languages.',
+      'Its translation tools can translate supported Indian languages.',
+      'Speech-to-text can turn supported speech into written words.',
+      'Text-to-speech can read supported text aloud.',
+      'Some tools can help build voice-based assistants.',
+      'It also offers tools for working with documents.',
+      'Example: translate a school notice into a supported language.',
+      'Example: transcribe a class recording with a speech tool.',
+      "Visit Sarvam's official site and follow a beginner guide or demo.",
+    ],
     radius: 3.85,
     size: 0.21,
     speed: 0.16,
@@ -60,7 +109,19 @@ const planets = [
   {
     solarName: 'Jupiter',
     toolName: 'GitHub Copilot',
-    description: 'AI coding assistance for day-to-day development.',
+    mark: 'GH',
+    information: [
+      'GitHub Copilot is an AI assistant for software development.',
+      'It can suggest code as you type in a supported editor.',
+      'Ask Copilot Chat to explain code in your project.',
+      'Share an error and ask for help understanding it.',
+      'Ask it to draft a test for a function.',
+      'It can use editor or repository context when available.',
+      'Review suggestions and test code before relying on it.',
+      'Example: ask for a helper that sorts a list of names.',
+      'Example: select a function and ask what each part does.',
+      'Sign in to GitHub, enable Copilot in an editor, and open chat.',
+    ],
     radius: 4.95,
     size: 0.72,
     speed: 0.12,
@@ -73,7 +134,19 @@ const planets = [
   {
     solarName: 'Saturn',
     toolName: 'Perplexity',
-    description: 'Explore answers and research with cited sources.',
+    mark: 'P',
+    information: [
+      'Perplexity is an AI-powered search and answer tool.',
+      'Ask a question in your own words to begin.',
+      'It searches for information and summarizes an answer.',
+      'Answers can include links to the sources it used.',
+      'Open those links to check details for yourself.',
+      'Use follow-up questions to explore a topic further.',
+      'It can help you find starting points for research.',
+      'Example: compare two renewable energy sources.',
+      'Example: ask about a recent event and check its sources.',
+      "Start on Perplexity's website with one clear research question.",
+    ],
     radius: 6.1,
     size: 0.6,
     speed: 0.09,
@@ -87,7 +160,19 @@ const planets = [
   {
     solarName: 'Uranus',
     toolName: 'DeepSeek',
-    description: 'Explore AI reasoning and technical research.',
+    mark: 'D',
+    information: [
+      'DeepSeek is an AI company that offers chat models.',
+      'Ask a question and clarify it with follow-up prompts.',
+      'Some DeepSeek models are designed for reasoning tasks.',
+      'Ask it to break a math problem into steps.',
+      'Use it to draft or explain a code example.',
+      'Ask for a simpler version if an answer is unclear.',
+      'Check important answers with trusted sources or a teacher.',
+      'Example: ask it to explain a Python loop line by line.',
+      'Example: compare two ways to solve an algebra problem.',
+      'Open DeepSeek chat and describe the task in a clear prompt.',
+    ],
     radius: 7.25,
     size: 0.43,
     speed: 0.07,
@@ -100,7 +185,19 @@ const planets = [
   {
     solarName: 'Neptune',
     toolName: 'Meta AI',
-    description: 'Explore creative and conversational AI tools.',
+    mark: 'M',
+    information: [
+      'Meta AI is an AI assistant from Meta.',
+      'Ask questions and continue the chat with follow-ups.',
+      'Use it to draft or edit a short piece of writing.',
+      'Ask it to brainstorm ideas for a post or project.',
+      'It can create images from text prompts where available.',
+      'Some available tools can edit images you provide.',
+      'Ask for suggestions when planning an activity or outing.',
+      'Example: request an image for a birthday card.',
+      'Example: ask it to make a message warmer and shorter.',
+      'Open Meta AI on its website or app and type a prompt.',
+    ],
     radius: 8.3,
     size: 0.42,
     speed: 0.055,
@@ -413,7 +510,7 @@ function PlanetLabelPositions({ planetRefs, systemRef, labelRefs }) {
 
   useFrame(() => {
     const labelLayer = labelRefs.current[0]?.parentElement
-    const sceneElement = labelLayer?.parentElement
+    const sceneElement = labelLayer?.parentElement?.parentElement
     const layerRect = labelLayer?.getBoundingClientRect()
     const canvasRect = gl.domElement.getBoundingClientRect()
     if (!sceneElement || !layerRect || canvasRect.width === 0 || canvasRect.height === 0) return
@@ -470,7 +567,7 @@ function PlanetLabelPositions({ planetRefs, systemRef, labelRefs }) {
       placed.push({ left, top, right: left + width, bottom: top + height })
     }
 
-    const overlayObstacles = ['.solar-detail', '.solar-disclaimer']
+    const overlayObstacles = ['.solar-info-card', '.solar-disclaimer']
       .map((selector) => sceneElement.querySelector(selector)?.getBoundingClientRect())
       .filter(Boolean)
       .map((rect) => ({
@@ -640,8 +737,17 @@ function SolarSystem({ onSelect, labelRefs }) {
 }
 
 export default function OrbitSolarSystem() {
-  const [selected, setSelected] = useState(planets[0])
+  const [selected, setSelected] = useState(null)
   const labelRefs = useRef([])
+
+  useEffect(() => {
+    if (!selected) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setSelected(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selected])
 
   return (
     <motion.div
@@ -651,50 +757,83 @@ export default function OrbitSolarSystem() {
       transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
       aria-label="Interactive 3D solar system with the Sun and eight planets"
     >
-      <Canvas
-        shadows={{ type: THREE.PCFShadowMap }}
-        dpr={[1, 1.4]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        camera={{ position: [0, 8.5, 23], fov: 48, near: 0.1, far: 100 }}
-        onPointerMissed={() => setSelected(null)}
-      >
-        <SolarSystem onSelect={setSelected} labelRefs={labelRefs} />
-      </Canvas>
-
-      <div className="solar-label-layer" role="list" aria-label="Solar system AI tool labels">
-        <span
-          ref={(element) => { labelRefs.current[0] = element }}
-          className="solar-sun-label"
-          style={{ visibility: 'hidden' }}
-          role="listitem"
-          aria-label="Sun: AI"
+      <div className="orbit-scene">
+        <Canvas
+          shadows={{ type: THREE.PCFShadowMap }}
+          dpr={[1, 1.4]}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          camera={{ position: [0, 8.5, 23], fov: 48, near: 0.1, far: 100 }}
+          onPointerMissed={() => setSelected(null)}
         >
-          AI
-        </span>
-        {planets.map((planet, index) => (
+          <SolarSystem onSelect={setSelected} labelRefs={labelRefs} />
+        </Canvas>
+
+        <div className="solar-label-layer" role="group" aria-label="Solar system AI tool labels">
           <span
-            key={planet.solarName}
-            ref={(element) => { labelRefs.current[index + 1] = element }}
-            className="solar-planet-label"
-            style={{ '--planet-accent': planet.accent, visibility: 'hidden' }}
-            role="listitem"
-            aria-label={`${planet.solarName}: ${planet.toolName}`}
+            ref={(element) => { labelRefs.current[0] = element }}
+            className="solar-sun-label"
+            style={{ visibility: 'hidden' }}
+            aria-label="Sun: AI"
           >
-            <i aria-hidden="true" />
-            {planet.toolName}
+            AI
           </span>
-        ))}
+          {planets.map((planet, index) => (
+            <button
+              key={planet.solarName}
+              ref={(element) => { labelRefs.current[index + 1] = element }}
+              type="button"
+              className="solar-planet-label"
+              style={{ '--planet-accent': planet.accent, visibility: 'hidden' }}
+              aria-label={`Explore ${planet.toolName}`}
+              aria-pressed={selected?.toolName === planet.toolName}
+              onClick={() => setSelected(planet)}
+            >
+              <i aria-hidden="true" />
+              {planet.toolName}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {selected && (
-        <div className="solar-detail" role="status" aria-live="polite">
-          <span className="solar-detail-dot" style={{ background: selected.accent }} />
-          <div>
-            <strong>{selected.toolName}</strong>
-            <p>{selected.solarName} · {selected.description}</p>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {selected && (
+          <motion.section
+            key={selected.toolName}
+            className="solar-info-card"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="solar-info-title"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            <header className="solar-info-header">
+              <span className="solar-info-mark" style={{ '--tool-accent': selected.accent }} aria-hidden="true">
+                {selected.mark}
+              </span>
+              <div>
+                <span className="solar-info-kicker">AI planet guide</span>
+                <h2 id="solar-info-title">{selected.toolName}</h2>
+              </div>
+              <button
+                className="solar-info-close"
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label={`Close ${selected.toolName} information`}
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <ol className="solar-info-list">
+              {selected.information.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ol>
+          </motion.section>
+        )}
+      </AnimatePresence>
       <p className="solar-disclaimer">AI tool names are text labels, not logos or endorsements.</p>
     </motion.div>
   )
