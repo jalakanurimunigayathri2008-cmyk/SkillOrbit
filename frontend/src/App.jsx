@@ -6,6 +6,7 @@ import PlatformTour from './components/PlatformTour'
 import { isTourMuted, playWelcomeChime } from './components/tourSound'
 import SkillGapAnalyzer from './components/SkillGapAnalyzer'
 import SarvamWorkbench from './components/SarvamWorkbench'
+import FeatureHub from './components/FeatureHub'
 import {
   ArrowRight,
   BarChart3,
@@ -161,6 +162,7 @@ function App() {
   const [platformRevealed, setPlatformRevealed] = useState(false)
   const [tourOpen, setTourOpen] = useState(false)
   const [aiTimelineOpen, setAiTimelineOpen] = useState(false)
+  const [workbenchTab, setWorkbenchTab] = useState('translate')
 
   const scrollTarget = useRef(null)
 
@@ -460,7 +462,7 @@ function App() {
 
             {/* LIVE SKILL GAP ANALYZER */}
             <SkillGapAnalyzer />
-            <SarvamWorkbench />
+            <SarvamWorkbench initialTab={workbenchTab} onActiveTabChange={setWorkbenchTab} />
 
             {/* FEATURES */}
             <section
@@ -556,17 +558,22 @@ function App() {
                       <button
                         type="button"
                         onClick={() => {
-                          if (feature.title === 'Orbit AI') {
-                            setAiTimelineOpen(true)
+                          const destinations = {
+                            'Career DNA': 'career-dna',
+                            'Skill Gap Analyzer': 'skill-gap-analyzer',
+                            'Hidden Gems': 'hidden-gems',
+                            'PeerVerse': 'peerverse',
+                            'Progress Orbit': 'progress-orbit',
+                            'Orbit AI': 'orbit-ai',
+                          }
+
+                          if (feature.title === 'Opportunity Radar') {
+                            setWorkbenchTab('opportunity')
+                            scrollToSection('sarvam-workbench', reduceMotion)
                             return
                           }
 
-                          scrollToSection(
-                            feature.title === 'Skill Gap Analyzer'
-                              ? 'skill-gap-analyzer'
-                              : 'how-it-works',
-                            reduceMotion
-                          )
+                          scrollToSection(destinations[feature.title] || 'how-it-works', reduceMotion)
                         }}
                         aria-label={`Learn more about ${feature.title}`}
                       >
@@ -580,6 +587,11 @@ function App() {
 
               </div>
             </section>
+
+            <FeatureHub
+              onOpenWorkbenchTab={setWorkbenchTab}
+              onOpenAiTimeline={() => setAiTimelineOpen(true)}
+            />
 
             {/* HOW IT WORKS */}
             <section
