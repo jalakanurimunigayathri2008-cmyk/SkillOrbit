@@ -40,3 +40,38 @@ class SemanticMatchRequest(BaseModel):
     query: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=1000)]
     candidates: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=1500)]] = Field(min_length=1, max_length=30)
     top_k: int = Field(default=5, ge=1, le=10)
+
+
+
+class FormalTranslateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    source_language_code: LanguageCode = "en-IN"
+    target_language_code: LanguageCode = "te-IN"
+
+
+class TransliterateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    source_language_code: LanguageCode = "en-IN"
+    target_language_code: LanguageCode = "te-IN"
+    numerals_format: Literal["international", "native"] = "international"
+    spoken_form: bool = False
+
+
+class LanguageDetectRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+class CareerDecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    target_role: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+    current_skills: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]] = Field(default_factory=list, max_length=30)
+    experience_level: Literal["beginner", "intermediate", "advanced"] = "beginner"
+    interests: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]] = Field(default_factory=list, max_length=20)
+    project_evidence: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1200)] = ""

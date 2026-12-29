@@ -2,7 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from app.schemas.sarvam_tools import DecisionRequest, SemanticMatchRequest, SpeakRequest, TranslateRequest
+from app.schemas.sarvam_tools import (CareerDecisionRequest, DecisionRequest, FormalTranslateRequest, LanguageDetectRequest, SemanticMatchRequest, SpeakRequest, TransliterateRequest, TranslateRequest)
 from app.services import sarvam_tools as service
 
 router = APIRouter(prefix="/sarvam", tags=["sarvam-integrations"])
@@ -137,5 +137,56 @@ def match_semantically(payload: SemanticMatchRequest):
         return service.semantic_match(payload.query, payload.candidates, payload.top_k)
     except service.SarvamNotConfiguredError as exc:
         raise HTTPException(status_code=503, detail="Set SARVAM_API_KEY in backend/.env.") from exc
+    except service.SarvamProviderError as exc:
+        raise _provider_http_error(exc) from exc
+
+
+
+@router.post("/translate/formal")
+def translate_formally(payload: FormalTranslateRequest):
+    try:
+        return service.translate_formally(
+            payload.text,
+            source_language_code=payload.source_language_code,
+            target_language_code=payload.target_language_code,
+        )
+    except service.SarvamNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail="Set SARVAM_API_KEY in backend environment variables.") from exc
+    except service.SarvamProviderError as exc:
+        raise _provider_http_error(exc) from exc
+
+
+@router.post("/transliterate")
+def transliterate(payload: TransliterateRequest):
+    try:
+        return service.transliterate_text(
+            payload.text,
+            source_language_code=payload.source_language_code,
+            target_language_code=payload.target_language_code,
+            numerals_format=payload.numerals_format,
+            spoken_form=payload.spoken_form,
+        )
+    except service.SarvamNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail="Set SARVAM_API_KEY in backend environment variables.") from exc
+    except service.SarvamProviderError as exc:
+        raise _provider_http_error(exc) from exc
+
+
+@router.post("/language/detect")
+def detect_language(payload: LanguageDetectRequest):
+    try:
+        return service.identify_text_language(payload.text)
+    except service.SarvamNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail="Set SARVAM_API_KEY in backend environment variables.") from exc
+    except service.SarvamProviderError as exc:
+        raise _provider_http_error(exc) from exc
+
+
+@router.post("/career/decision")
+def career_decision(payload: CareerDecisionRequest):
+    try:
+        return service.assess_career_profile(payload.model_dump())
+    except service.SarvamNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail="Set SARVAM_API_KEY in backend environment variables.") from exc
     except service.SarvamProviderError as exc:
         raise _provider_http_error(exc) from exc

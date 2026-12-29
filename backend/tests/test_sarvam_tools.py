@@ -42,6 +42,57 @@ class SarvamIntegrationEndpointTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 503)
 
+    def test_formal_translation_uses_sarvam_translate_model(self) -> None:
+        with patch("app.services.sarvam_tools._post_json") as post:
+            post.return_value = {"translated_text": "నమస్కారం"}
+            result = sarvam_tools.translate_formally(
+                "Welcome", source_language_code="en-IN", target_language_code="te-IN"
+            )
+        self.assertEqual(result["model"], "sarvam-translate:v1")
+        self.assertEqual(post.call_args.args[0], "/translate")
+        self.assertEqual(post.call_args.args[1]["model"], "sarvam-translate:v1")
+
+    def test_transliteration_uses_script_conversion_endpoint(self) -> None:
+        with patch("app.services.sarvam_tools._post_json") as post:
+            post.return_value = {"transliterated_text": "namaskaram"}
+            result = sarvam_tools.transliterate_text(
+                "నమస్కారం", source_language_code="te-IN",
+                target_language_code="en-IN", numerals_format="international",
+                spoken_form=False,
+            )
+        self.assertEqual(result["api"], "sarvam-transliteration")
+        self.assertEqual(post.call_args.args[0], "/transliterate")
+
+    def test_language_identification_returns_language_and_script(self) -> None:
+        with patch("app.services.sarvam_tools._post_json") as post:
+            post.return_value = {"language_code": "te-IN", "script_code": "Telu"}
+            result = sarvam_tools.identify_text_language("నమస్కారం")
+        self.assertEqual(result["language_code"], "te-IN")
+        self.assertEqual(result["script_code"], "Telu")
+        self.assertEqual(post.call_args.args[0], "/text-lid")
+
+    def test_career_assessment_uses_sarvam_prism_typed_decisions(self) -> None:
+        with patch("app.services.sarvam_tools._post_json") as post:
+            post.return_value = {
+                "answers": {
+                    "career_readiness": {"type": "score", "score": 2.4, "confidence": 0.8},
+                    "next_focus": {"type": "choice", "choice": "build_project_proof", "confidence": 0.7},
+                },
+                "usage": {"input_tokens": 80, "output_tokens": 0},
+            }
+            result = sarvam_tools.assess_career_profile({
+                "target_role": "AI Engineer",
+                "current_skills": ["Python"],
+                "experience_level": "beginner",
+                "interests": ["Machine learning"],
+                "project_evidence": "",
+            })
+        self.assertEqual(result["model"], "sarvam-prism")
+        payload = post.call_args.args[1]
+        self.assertEqual(payload["model"], "sarvam-prism")
+        self.assertEqual(payload["questions"]["career_readiness"]["type"], "score")
+        self.assertEqual(payload["questions"]["next_focus"]["type"], "choice")
+
     def test_semantic_match_uses_query_and_document_prefixes(self) -> None:
         def vector(first: float, second: float) -> list[float]:
             return [first, second] + [0.0] * 766

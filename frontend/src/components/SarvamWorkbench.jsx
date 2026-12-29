@@ -18,7 +18,11 @@ const languages = [
 ]
 
 const tabs = [
-  ['translate', 'Translate', Languages],
+  ['translate', 'Mayura Translate', Languages],
+  ['formal', 'Sarvam Translate', Languages],
+  ['transliterate', 'Script Convert', Sparkles],
+  ['detect', 'Language ID', Search],
+  ['prism', 'Career Prism', BriefcaseBusiness],
   ['voice', 'Voice Studio', Mic],
   ['document', 'Document AI', FileText],
   ['opportunity', 'Opportunity Fit', BriefcaseBusiness],
@@ -56,6 +60,20 @@ export default function SarvamWorkbench({ initialTab = 'translate', onActiveTabC
   const [text, setText] = useState('')
   const [targetLanguage, setTargetLanguage] = useState('te-IN')
   const [translationMode, setTranslationMode] = useState('modern-colloquial')
+  const [formalText, setFormalText] = useState('')
+  const [formalSource, setFormalSource] = useState('en-IN')
+  const [formalTarget, setFormalTarget] = useState('te-IN')
+  const [scriptText, setScriptText] = useState('')
+  const [scriptSource, setScriptSource] = useState('te-IN')
+  const [scriptTarget, setScriptTarget] = useState('en-IN')
+  const [numeralsFormat, setNumeralsFormat] = useState('international')
+  const [spokenForm, setSpokenForm] = useState(false)
+  const [detectText, setDetectText] = useState('')
+  const [careerRole, setCareerRole] = useState('')
+  const [careerSkills, setCareerSkills] = useState('')
+  const [careerInterests, setCareerInterests] = useState('')
+  const [careerLevel, setCareerLevel] = useState('beginner')
+  const [careerProjects, setCareerProjects] = useState('')
 
   const [voiceText, setVoiceText] = useState('')
   const [voiceLanguage, setVoiceLanguage] = useState('en-IN')
@@ -111,6 +129,55 @@ export default function SarvamWorkbench({ initialTab = 'translate', onActiveTabC
         }),
       }),
     )
+  }
+
+
+  async function formalTranslate() {
+    await execute(() => apiRequest('/translate/formal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: formalText,
+        source_language_code: formalSource,
+        target_language_code: formalTarget,
+      }),
+    }))
+  }
+
+  async function transliterate() {
+    await execute(() => apiRequest('/transliterate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: scriptText,
+        source_language_code: scriptSource,
+        target_language_code: scriptTarget,
+        numerals_format: numeralsFormat,
+        spoken_form: spokenForm,
+      }),
+    }))
+  }
+
+  async function detectLanguage() {
+    await execute(() => apiRequest('/language/detect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: detectText }),
+    }))
+  }
+
+  async function assessCareer() {
+    await execute(() => apiRequest('/career/decision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        target_role: careerRole,
+        current_skills: splitItems(careerSkills),
+        experience_level: careerLevel,
+        interests: splitItems(careerInterests),
+        project_evidence: careerProjects,
+      }),
+    }))
   }
 
   async function generateSpeech() {
@@ -286,8 +353,7 @@ export default function SarvamWorkbench({ initialTab = 'translate', onActiveTabC
         <span><Sparkles size={14} /> Powered by Sarvam AI</span>
         <h2>Your AI toolkit. One orbit.</h2>
         <p>
-          Translate, work with voice, read documents and evaluate opportunities
-          using the connected Sarvam AI services.
+          Translate, convert scripts, detect languages, assess career direction, work with voice, read documents and evaluate opportunities using Sarvam AI.
         </p>
       </div>
 
@@ -336,6 +402,114 @@ export default function SarvamWorkbench({ initialTab = 'translate', onActiveTabC
             <button className="sarvam-action" disabled={busy || !text.trim()} onClick={translate}>
               {busy ? 'Translating...' : 'Translate with Mayura'}
             </button>
+          </div>
+        )}
+
+
+        {active === 'formal' && (
+          <div className="sarvam-form">
+            <div className="sarvam-field full">
+              <label>Text for formal translation (up to 2,000 characters)</label>
+              <textarea value={formalText} onChange={(e) => setFormalText(e.target.value)} maxLength={2000} placeholder="Enter a notice, learning instruction or formal message..." />
+            </div>
+            <div className="sarvam-field">
+              <label>Source language</label>
+              <select value={formalSource} onChange={(e) => setFormalSource(e.target.value)}>
+                {languages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+              </select>
+            </div>
+            <div className="sarvam-field">
+              <label>Target language</label>
+              <select value={formalTarget} onChange={(e) => setFormalTarget(e.target.value)}>
+                {languages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+              </select>
+            </div>
+            <button className="sarvam-action" disabled={busy || !formalText.trim()} onClick={formalTranslate}>
+              Translate formally with Sarvam Translate
+            </button>
+            <p className="sarvam-hint">sarvam-translate:v1 is for formal translation. Mayura remains available for colloquial and code-mixed translation.</p>
+          </div>
+        )}
+
+        {active === 'transliterate' && (
+          <div className="sarvam-form">
+            <div className="sarvam-field full">
+              <label>Text to convert between scripts (up to 1,000 characters)</label>
+              <textarea value={scriptText} onChange={(e) => setScriptText(e.target.value)} maxLength={1000} placeholder="Example: నమస్కారం or namaskaram" />
+            </div>
+            <div className="sarvam-field">
+              <label>Input language</label>
+              <select value={scriptSource} onChange={(e) => setScriptSource(e.target.value)}>
+                {languages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+              </select>
+            </div>
+            <div className="sarvam-field">
+              <label>Output script / language</label>
+              <select value={scriptTarget} onChange={(e) => setScriptTarget(e.target.value)}>
+                {languages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+              </select>
+            </div>
+            <div className="sarvam-field">
+              <label>Numeral style</label>
+              <select value={numeralsFormat} onChange={(e) => setNumeralsFormat(e.target.value)}>
+                <option value="international">International (0–9)</option>
+                <option value="native">Native numerals</option>
+              </select>
+            </div>
+            <label className="sarvam-field">
+              <span>Natural spoken form</span>
+              <input type="checkbox" checked={spokenForm} onChange={(e) => setSpokenForm(e.target.checked)} />
+            </label>
+            <button className="sarvam-action" disabled={busy || !scriptText.trim()} onClick={transliterate}>
+              Convert script with Sarvam
+            </button>
+            <p className="sarvam-hint">Converts between supported Indic and Roman scripts, with optional spoken-form output.</p>
+          </div>
+        )}
+
+        {active === 'detect' && (
+          <div className="sarvam-form">
+            <div className="sarvam-field full">
+              <label>Text to identify (up to 1,000 characters)</label>
+              <textarea value={detectText} onChange={(e) => setDetectText(e.target.value)} maxLength={1000} placeholder="Paste text in English, Telugu, Hindi, Tamil or another supported language..." />
+            </div>
+            <button className="sarvam-action" disabled={busy || !detectText.trim()} onClick={detectLanguage}>
+              Detect language and script
+            </button>
+            <p className="sarvam-hint">Sarvam Text LID returns a language code and a script code.</p>
+          </div>
+        )}
+
+        {active === 'prism' && (
+          <div className="sarvam-form">
+            <div className="sarvam-field">
+              <label>Target career role</label>
+              <input value={careerRole} onChange={(e) => setCareerRole(e.target.value)} maxLength={120} placeholder="e.g. AI/ML Engineer" />
+            </div>
+            <div className="sarvam-field">
+              <label>Learning level</label>
+              <select value={careerLevel} onChange={(e) => setCareerLevel(e.target.value)}>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+            <div className="sarvam-field full">
+              <label>Current skills (comma or new-line separated)</label>
+              <textarea value={careerSkills} onChange={(e) => setCareerSkills(e.target.value)} maxLength={1800} placeholder="Python, Java, SQL..." />
+            </div>
+            <div className="sarvam-field">
+              <label>Interests</label>
+              <textarea value={careerInterests} onChange={(e) => setCareerInterests(e.target.value)} maxLength={1000} placeholder="Machine learning, language technology..." />
+            </div>
+            <div className="sarvam-field">
+              <label>Projects or practical evidence</label>
+              <textarea value={careerProjects} onChange={(e) => setCareerProjects(e.target.value)} maxLength={1200} placeholder="Briefly describe projects or coursework..." />
+            </div>
+            <button className="sarvam-action" disabled={busy || careerRole.trim().length < 2} onClick={assessCareer}>
+              Assess career direction with Sarvam Prism
+            </button>
+            <p className="sarvam-hint">Prism returns typed probabilities and a suggested learning focus. This is guidance, not a hiring or admissions decision.</p>
           </div>
         )}
 

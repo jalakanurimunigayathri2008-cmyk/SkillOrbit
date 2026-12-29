@@ -252,3 +252,94 @@ def semantic_match(query: str, candidates: list[str], top_k: int) -> dict[str, A
         raise SarvamProviderError from exc
     ranked.sort(key=lambda item: item["similarity"], reverse=True)
     return {"model": "embeddinggemma-2", "matches": ranked[:top_k]}
+
+
+def translate_formally(text: str, *, source_language_code: str, target_language_code: str) -> dict[str, Any]:
+    """Translate formal text with Sarvam Translate."""
+    result = _post_json("/translate", {
+        "input": text,
+        "source_language_code": source_language_code,
+        "target_language_code": target_language_code,
+        "model": "sarvam-translate:v1",
+    })
+    translated = result.get("translated_text")
+    if not isinstance(translated, str) or not translated.strip():
+        raise SarvamProviderError
+    return {"model": "sarvam-translate:v1", **result}
+
+
+def transliterate_text(
+    text: str, *, source_language_code: str, target_language_code: str,
+    numerals_format: str, spoken_form: bool,
+) -> dict[str, Any]:
+    """Convert text between Indic and Roman scripts."""
+    result = _post_json("/transliterate", {
+        "input": text,
+        "source_language_code": source_language_code,
+        "target_language_code": target_language_code,
+        "numerals_format": numerals_format,
+        "spoken_form": spoken_form,
+    })
+    converted = result.get("transliterated_text")
+    if not isinstance(converted, str) or not converted.strip():
+        raise SarvamProviderError
+    return {"api": "sarvam-transliteration", **result}
+
+
+def identify_text_language(text: str) -> dict[str, Any]:
+    """Identify the language and script of short text."""
+    result = _post_json("/text-lid", {"input": text})
+    if "language_code" not in result or "script_code" not in result:
+        raise SarvamProviderError
+    return {"api": "sarvam-text-lid", **result}
+
+
+def assess_career_profile(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return typed, probabilistic career guidance from Sarvam Prism."""
+    state = {
+        "target_role": payload["target_role"],
+        "current_skills": payload["current_skills"],
+        "experience_level": payload["experience_level"],
+        "interests": payload["interests"],
+        "project_evidence": payload["project_evidence"],
+    }
+    questions = {
+        "career_readiness": {
+            "type": "score",
+            "instructions": (
+                "Rate how closely the listed student profile aligns with the foundations "
+                "and typical tasks of the target role. Use only information provided. "
+                "This is directional learning guidance, not a hiring or admission decision."
+            ),
+            "criteria": [
+                "Starting foundations",
+                "Early development",
+                "Developing applied skills",
+                "Strong role alignment",
+                "Very strong role alignment",
+            ],
+        },
+        "next_focus": {
+            "type": "choice",
+            "instructions": "Choose the single most useful next learning focus based on the profile.",
+            "criteria": {
+                "strengthen_fundamentals": "Strengthen prerequisite concepts and core technical foundations.",
+                "build_project_proof": "Build a practical project that demonstrates the listed skills.",
+                "practice_role_tasks": "Practice role-specific technical tasks and problem solving.",
+                "broaden_domain_context": "Learn the domain concepts and workflows relevant to the target role.",
+            },
+        },
+    }
+    result = _post_json(
+        "/v2/systemone",
+        {"model": "sarvam-prism", "state": state, "questions": questions},
+    )
+    answers = result.get("answers")
+    if not isinstance(answers, dict) or "career_readiness" not in answers or "next_focus" not in answers:
+        raise SarvamProviderError
+    return {
+        "model": "sarvam-prism",
+        "answers": answers,
+        "usage": result.get("usage", {}),
+        "decision_note": "Directional learning guidance only; not a hiring or admission decision.",
+    }

@@ -106,3 +106,13 @@ The interactive landing page and skill-gap analyzer are implemented. Authenticat
 user accounts, chat, HR Arena, PeerVerse, opportunity feeds, persistence, and other
 dashboard modules remain out of scope. A real Sarvam response requires a valid backend
 API key and available account quota.
+
+
+### Additional Sarvam capabilities
+
+- Sarvam Translate (sarvam-translate:v1) for formal translation.
+- Transliteration (POST /transliterate) for Indic/Roman script conversion, optional native numerals, and spoken-form output.
+- Text Language Identification (POST /text-lid) for language and script detection.
+- Sarvam Prism (POST /v2/systemone) for typed, probabilistic career-readiness and next-focus signals. These are learning suggestions, not hiring or admissions decisions.
+
+All Sarvam requests are routed through FastAPI; the API key remains on the backend.
