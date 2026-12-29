@@ -97,3 +97,8 @@
   .fh-filter-row select { max-width: none; }
   .fh-add-goal .fh-primary { width: 100%; }
 }
+
+.fh-opportunity-action { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 22px; padding: 17px; border-radius: 14px; background: rgba(116,82,184,.12); border: 1px solid rgba(182,161,255,.18); }
+.fh-opportunity-action strong { color: #f3edff; }
+.fh-opportunity-action p { margin: 5px 0 0; font-size: 12px; }
+@media(max-width:600px) { .fh-opportunity-action { flex-direction: column; align-items: stretch; } .fh-opportunity-action .fh-primary { width: 100%; } }
