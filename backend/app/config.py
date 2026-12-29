@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     app_name: str = "SkillOrbit API"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
-    cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origins: list[str] = ["http://localhost:5173", "https://skillorbit-frontend.vercel.app"]
 
     database_url: str = "postgresql+psycopg://skillorbit:skillorbit@localhost:5432/skillorbit"
     sarvam_api_key: str | None = None

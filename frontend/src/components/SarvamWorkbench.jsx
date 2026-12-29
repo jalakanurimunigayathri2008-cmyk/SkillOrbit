@@ -17,6 +17,32 @@ const languages = [
   ['Odia', 'od-IN'],
 ]
 
+const formalLanguages = [
+  ['English', 'en-IN'],
+  ['Telugu', 'te-IN'],
+  ['Hindi', 'hi-IN'],
+  ['Tamil', 'ta-IN'],
+  ['Kannada', 'kn-IN'],
+  ['Malayalam', 'ml-IN'],
+  ['Marathi', 'mr-IN'],
+  ['Bengali', 'bn-IN'],
+  ['Gujarati', 'gu-IN'],
+  ['Punjabi', 'pa-IN'],
+  ['Odia', 'od-IN'],
+  ['Assamese', 'as-IN'],
+  ['Bodo', 'brx-IN'],
+  ['Dogri', 'doi-IN'],
+  ['Konkani', 'kok-IN'],
+  ['Kashmiri', 'ks-IN'],
+  ['Maithili', 'mai-IN'],
+  ['Manipuri', 'mni-IN'],
+  ['Nepali', 'ne-IN'],
+  ['Sanskrit', 'sa-IN'],
+  ['Santali', 'sat-IN'],
+  ['Sindhi', 'sd-IN'],
+  ['Urdu', 'ur-IN'],
+]
+
 const tabs = [
   ['translate', 'Mayura Translate', Languages],
   ['formal', 'Sarvam Translate', Languages],
@@ -415,13 +441,13 @@ export default function SarvamWorkbench({ initialTab = 'translate', onActiveTabC
             <div className="sarvam-field">
               <label>Source language</label>
               <select value={formalSource} onChange={(e) => setFormalSource(e.target.value)}>
-                {languages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+                {formalLanguages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
               </select>
             </div>
             <div className="sarvam-field">
               <label>Target language</label>
               <select value={formalTarget} onChange={(e) => setFormalTarget(e.target.value)}>
-                {languages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
+                {formalLanguages.map(([name, code]) => <option key={code} value={code}>{name}</option>)}
               </select>
             </div>
             <button className="sarvam-action" disabled={busy || !formalText.trim()} onClick={formalTranslate}>

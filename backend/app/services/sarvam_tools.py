@@ -289,8 +289,6 @@ def transliterate_text(
 def identify_text_language(text: str) -> dict[str, Any]:
     """Identify the language and script of short text."""
     result = _post_json("/text-lid", {"input": text})
-    if "language_code" not in result or "script_code" not in result:
-        raise SarvamProviderError
     return {"api": "sarvam-text-lid", **result}
 
 
