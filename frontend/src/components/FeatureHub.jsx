@@ -83,7 +83,7 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
   const [gemCategory, setGemCategory] = useState('AI & Machine Learning')
 
   const [peerSkills, setPeerSkills] = useState('')
-  const [peerCandidates, setPeerCandidates] = useState(DEMO_PEERS.join('\\n\\n'))
+  const [peerCandidates, setPeerCandidates] = useState(DEMO_PEERS.join('\n\n'))
   const [peerMatches, setPeerMatches] = useState([])
   const [peerLoading, setPeerLoading] = useState(false)
   const [peerError, setPeerError] = useState('')
@@ -117,7 +117,7 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: 'Find a project teammate with complementary abilities for a student whose skills are: ' + peerSkills,
-          candidates: peerCandidates.split(/\\n\\s*\\n/).map((item) => item.trim()).filter(Boolean).slice(0, 30),
+          candidates: peerCandidates.split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean).slice(0, 30),
           top_k: 3,
         }),
       })
