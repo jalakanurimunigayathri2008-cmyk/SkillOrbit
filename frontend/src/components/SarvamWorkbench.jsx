@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Sparkles, Languages, Mic, Volume2, FileText, BriefcaseBusiness, Search, RefreshCw } from 'lucide-react'
 
 const API = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1/sarvam`
@@ -43,8 +43,12 @@ async function apiRequest(path, options = {}) {
   return data
 }
 
-export default function SarvamWorkbench() {
-  const [active, setActive] = useState('translate')
+export default function SarvamWorkbench({ initialTab = 'translate', onActiveTabChange }) {
+  const [active, setActive] = useState(initialTab)
+
+  useEffect(() => {
+    if (tabs.some(([id]) => id === initialTab)) setActive(initialTab)
+  }, [initialTab])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
@@ -205,7 +209,7 @@ export default function SarvamWorkbench() {
   }
 
   return (
-    <section className="sarvam-workbench">
+    <section className="sarvam-workbench" id="sarvam-workbench">
       <style>{`
         .sarvam-workbench {
           margin: 70px auto;
@@ -296,6 +300,7 @@ export default function SarvamWorkbench() {
               className={active === id ? 'active' : ''}
               onClick={() => {
                 setActive(id)
+                onActiveTabChange?.(id)
                 setError('')
                 setResult(null)
                 setSpeechAudio('')
