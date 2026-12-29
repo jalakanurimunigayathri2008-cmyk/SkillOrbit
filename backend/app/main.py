@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.skill_gap import router as skill_gap_router
+from app.api.routes.sarvam_tools import router as sarvam_tools_router
 from app.config import settings
 
 
@@ -21,6 +22,7 @@ app.add_middleware(
 )
 
 app.include_router(skill_gap_router, prefix=settings.api_v1_prefix)
+app.include_router(sarvam_tools_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health")
