@@ -562,15 +562,10 @@ function App() {
                             'Career DNA': 'career-dna',
                             'Skill Gap Analyzer': 'skill-gap-analyzer',
                             'Hidden Gems': 'hidden-gems',
+                            'Opportunity Radar': 'opportunity-radar',
                             'PeerVerse': 'peerverse',
                             'Progress Orbit': 'progress-orbit',
                             'Orbit AI': 'orbit-ai',
-                          }
-
-                          if (feature.title === 'Opportunity Radar') {
-                            setWorkbenchTab('opportunity')
-                            scrollToSection('sarvam-workbench', reduceMotion)
-                            return
                           }
 
                           scrollToSection(destinations[feature.title] || 'how-it-works', reduceMotion)
