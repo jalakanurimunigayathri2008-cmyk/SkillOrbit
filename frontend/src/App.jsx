@@ -5,6 +5,7 @@ import AiEvolutionTimeline from './components/AiEvolutionTimeline'
 import PlatformTour from './components/PlatformTour'
 import { isTourMuted, playWelcomeChime } from './components/tourSound'
 import SkillGapAnalyzer from './components/SkillGapAnalyzer'
+import SarvamWorkbench from './components/SarvamWorkbench'
 import {
   ArrowRight,
   BarChart3,
@@ -459,6 +460,7 @@ function App() {
 
             {/* LIVE SKILL GAP ANALYZER */}
             <SkillGapAnalyzer />
+            <SarvamWorkbench />
 
             {/* FEATURES */}
             <section
