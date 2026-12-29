@@ -83,6 +83,7 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
   const [gemCategory, setGemCategory] = useState('AI & Machine Learning')
 
   const [peerSkills, setPeerSkills] = useState('')
+  const [peerCandidates, setPeerCandidates] = useState(DEMO_PEERS.join('\\n\\n'))
   const [peerMatches, setPeerMatches] = useState([])
   const [peerLoading, setPeerLoading] = useState(false)
   const [peerError, setPeerError] = useState('')
@@ -116,7 +117,7 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: 'Find a project teammate with complementary abilities for a student whose skills are: ' + peerSkills,
-          candidates: DEMO_PEERS,
+          candidates: peerCandidates.split(/\\n\\s*\\n/).map((item) => item.trim()).filter(Boolean).slice(0, 30),
           top_k: 3,
         }),
       })
@@ -204,6 +205,48 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
         </div>
       </section>
 
+
+      <section className="fh-section" id="opportunity-radar">
+        <div className="fh-heading">
+          <span>04 · FIND YOUR NEXT CHALLENGE</span>
+          <h2>Scan your <em>Opportunity Radar</em></h2>
+          <p>Explore established opportunity boards, then evaluate a specific listing against your skills using Sarvam Clef.</p>
+        </div>
+        <div className="fh-card">
+          <div className="fh-resource-grid">
+            <article className="fh-resource">
+              <div className="fh-resource-icon"><ExternalLink size={18} /></div>
+              <h3>Unstop</h3>
+              <p>Discover student competitions, hackathons, internships and hiring challenges.</p>
+              <a href="https://unstop.com/" target="_blank" rel="noreferrer">Browse opportunities <ExternalLink size={14} /></a>
+            </article>
+            <article className="fh-resource">
+              <div className="fh-resource-icon"><ExternalLink size={18} /></div>
+              <h3>Devpost</h3>
+              <p>Find hackathons and project-building challenges from developer communities.</p>
+              <a href="https://devpost.com/hackathons" target="_blank" rel="noreferrer">Browse hackathons <ExternalLink size={14} /></a>
+            </article>
+            <article className="fh-resource">
+              <div className="fh-resource-icon"><ExternalLink size={18} /></div>
+              <h3>MLH</h3>
+              <p>Explore student hackathons and community events listed by Major League Hacking.</p>
+              <a href="https://mlh.io/seasons/2026/events" target="_blank" rel="noreferrer">Browse events <ExternalLink size={14} /></a>
+            </article>
+            <article className="fh-resource">
+              <div className="fh-resource-icon"><ExternalLink size={18} /></div>
+              <h3>HackerEarth</h3>
+              <p>Look for coding challenges, hackathons and technical competitions.</p>
+              <a href="https://www.hackerearth.com/challenges/" target="_blank" rel="noreferrer">Browse challenges <ExternalLink size={14} /></a>
+            </article>
+          </div>
+          <div className="fh-opportunity-action">
+            <div><strong>Found an opportunity?</strong><p>Paste its details into the evaluator to check skill fit and relevance.</p></div>
+            <button className="fh-primary" type="button" onClick={() => { onOpenWorkbenchTab('opportunity'); navigateTo('sarvam-workbench') }}>Evaluate with Sarvam Clef <ArrowRight size={16} /></button>
+          </div>
+          <p className="fh-note">These are discovery directories, not a live aggregated feed. Check each listing's official page for current eligibility, deadline and terms.</p>
+        </div>
+      </section>
+
       <section className="fh-section" id="hidden-gems">
         <div className="fh-heading">
           <span>03 · GO BEYOND THE USUAL</span>
@@ -243,7 +286,11 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
               <span>Your skills and the kind of project you want to build</span>
               <textarea value={peerSkills} onChange={(event) => setPeerSkills(event.target.value)} rows={3} maxLength={900} placeholder="Python and ML; I want to build an AI learning assistant with a frontend teammate." required />
             </label>
-            <button className="fh-primary" type="submit" disabled={peerLoading || !peerSkills.trim()}>
+            <label className="fh-field fh-wide">
+            <span>Candidate profiles to compare (separate each candidate with a blank line)</span>
+            <textarea value={peerCandidates} onChange={(event) => setPeerCandidates(event.target.value)} rows={7} maxLength={12000} placeholder="Paste candidate skills or project interests. Separate profiles with a blank line." required />
+          </label>
+          <button className="fh-primary" type="submit" disabled={peerLoading || !peerSkills.trim() || !peerCandidates.trim()}>
               {peerLoading ? <><LoaderCircle className="fh-spin" size={17} /> Finding matches...</> : <><Users size={17} /> Find sample matches</>}
             </button>
           </form>
@@ -259,7 +306,7 @@ export default function FeatureHub({ onOpenWorkbenchTab, onOpenAiTimeline }) {
               ))}
             </div>
           )}
-          <p className="fh-note"><LockKeyhole size={14} /> Demo matching only: these sample profiles are not real students. Accounts, live peer discovery and messaging are not available in this MVP.</p>
+          <p className="fh-note"><LockKeyhole size={14} /> Semantic matching ranks the profiles you enter. It does not search a student directory; user accounts, live peer discovery and messaging are not available in this MVP.</p>
         </div>
       </section>
 
